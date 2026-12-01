@@ -27,6 +27,9 @@ fn requested_host(args: &[&str], config: Option<&str>) -> String {
                 Err(e) => panic!("accept failed: {e}"),
             }
         };
+        // macOS hands the accepted socket the listener's non-blocking mode, so a
+        // read before the CLI's request arrives would fail with WouldBlock.
+        stream.set_nonblocking(false).unwrap();
         stream
             .set_read_timeout(Some(Duration::from_secs(5)))
             .unwrap();
