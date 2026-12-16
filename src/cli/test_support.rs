@@ -82,6 +82,9 @@ impl SoapServer {
         let key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(
             include_bytes!("../../tests/fixtures/tls/server-key.der").to_vec(),
         ));
+        // The client under test negotiates with ring, so the fixture server does
+        // too. Its lack of post-quantum key exchange does not matter here.
+        #[allow(deprecated)]
         let provider = Arc::new(rustls::crypto::ring::default_provider());
         let tls = Arc::new(
             ServerConfig::builder_with_provider(provider)
