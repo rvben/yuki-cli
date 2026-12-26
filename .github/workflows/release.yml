@@ -104,7 +104,7 @@ jobs:
         # cargo-zigbuild instead of maturin on the host.
         shell: bash
         env:
-          BUILD_TOOLS: ${{ matrix.target == 'aarch64-unknown-linux-gnu' && 'cargo-zigbuild ziglang' || 'maturin ziglang' }}
+          BUILD_TOOLS: ${{ matrix.target == 'aarch64-unknown-linux-gnu' && 'cargo-zigbuild==0.24.1 ziglang==0.17.1' || 'maturin==1.14.1 ziglang==0.17.1' }}
         run: |
           uv venv "${RUNNER_TEMP}/build-venv"
           # BUILD_TOOLS is a space-separated package list.
@@ -117,6 +117,7 @@ jobs:
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           target: aarch64-unknown-linux-gnu
+          maturin-version: v1.14.1
           args: --release --out dist
           manylinux: manylinux_2_28
 
@@ -203,7 +204,7 @@ jobs:
         shell: bash
         run: |
           uv venv "${RUNNER_TEMP}/build-venv"
-          uv pip install --python "${RUNNER_TEMP}/build-venv/bin/python" maturin
+          uv pip install --python "${RUNNER_TEMP}/build-venv/bin/python" maturin==1.14.1
           echo "${RUNNER_TEMP}/build-venv/bin" >> "$GITHUB_PATH"
 
       - name: Build sdist
@@ -265,7 +266,7 @@ jobs:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
         run: |
-          uv tool run twine upload --skip-existing --verbose artifacts/wheel-*/*.whl artifacts/sdist/*.tar.gz
+          uv tool run --from twine==7.0.0 twine upload --skip-existing --verbose artifacts/wheel-*/*.whl artifacts/sdist/*.tar.gz
 
       - name: Test PyPI upload (dry run)
         if: ${{ inputs.dry_run == true && inputs.skip_pypi != true }}
@@ -273,7 +274,7 @@ jobs:
           echo "DRY RUN: Would upload to PyPI:"
           find artifacts/wheel-* -name "*.whl" -type f | sort
           find artifacts/sdist -name "*.tar.gz" -type f | sort
-          uv tool run twine check artifacts/wheel-*/*.whl artifacts/sdist/*.tar.gz
+          uv tool run --from twine==7.0.0 twine check artifacts/wheel-*/*.whl artifacts/sdist/*.tar.gz
 
       - name: Skip PyPI publishing
         if: ${{ inputs.skip_pypi == true }}
