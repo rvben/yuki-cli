@@ -1,4 +1,4 @@
-.PHONY: build release install test lint fmt run check clean publish publish-dry-run release-patch release-minor release-major
+.PHONY: build release install test lint fmt run check coverage ci-tools clean publish publish-dry-run release-patch release-minor release-major
 
 build:
 	cargo build --workspace
@@ -23,6 +23,14 @@ run:
 	cargo run --
 
 check: lint test
+
+# Write a Cobertura coverage report (cobertura.xml) for Codecov.
+coverage:
+	cargo tarpaulin --out xml
+
+# Install the Rust toolchain from rust-toolchain.toml on a bare runner.
+ci-tools:
+	rustup toolchain install
 
 # Publish only the release package. The versioned yuki-client dependency is
 # released independently, and Cargo treats an already-published workspace
